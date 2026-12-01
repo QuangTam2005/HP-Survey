@@ -1,0 +1,28 @@
+# Cấu hình Nginx reverse proxy khuyến nghị trên VPS host (/etc/nginx/sites-available/khaosat)
+# KHÔNG tự động ghi đè cấu hình Nginx hiện có; chỉ thêm file mới khi sẵn sàng mở domain.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name khaosatnghiencuu.ap.vn;
+
+    # Không ghi access log IP người tham gia (theo đúng thiết kế quyền riêng tư của khảo sát)
+    access_log off;
+
+    # Cho phép upload video tới 300MB + overhead (khớp MAX_VIDEO_MB=300)
+    client_max_body_size 400M;
+
+    location / {
+        proxy_pass http://127.0.0.1:3200;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Stream video upload/download trực tiếp, tránh Nginx đệm file lớn ra đĩa
+        proxy_request_buffering off;
+        proxy_read_timeout 1800s;
+        proxy_send_timeout 1800s;
+    }
+}

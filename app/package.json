@@ -1,0 +1,13 @@
+{
+  "name": "khao-sat-ai-presenter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web khảo sát NCKH: AI or Human Presenter?",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "better-sqlite3": "^12.0.0",
+    "express": "^4.21.2"
+  }
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị khảo sát</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#111827;--mut:#4b5563;--line:#e5e7eb;--acc:#25338f;--acc2:#e8ecfb;--ok:#1d7a46;--warn:#b4471b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.hw{max-width:1240px;margin:auto;padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hw h1{font-size:17px;margin:0;flex:1}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--mut);font-weight:600}
+.tabs button.on{background:var(--acc2);color:var(--acc)}
+main{max-width:1240px;margin:auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px;overflow-x:auto}
+h2{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:26px;line-height:1.2}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-size:12.5px;color:var(--mut);font-weight:600;background:#f8fafc;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.pb{height:8px;background:var(--acc2);border-radius:9px;overflow:hidden;min-width:90px}
+.pb i{display:block;height:100%;background:var(--acc)}
+.scroll{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:10px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn.g{background:#fff;color:var(--acc);border:1.5px solid var(--acc)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+input[type=text],input[type=password],input[type=number],input[type=search],select{border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--acc)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+tbody tr:hover{background:#f8fafc}
+label.f{display:block;font-weight:600;margin:12px 0 4px}
+label.f small{font-weight:400;color:var(--mut)}
+.w100{width:100%}
+.msg{font-size:14px;margin-top:8px}
+.ok{color:var(--ok)}.bad{color:var(--warn)}
+.login{max-width:380px;margin:12vh auto}
+.demo{background:#fff4e5;border:1px solid #f3c78a;color:#7a4300;border-radius:10px;padding:8px 12px;font-size:13.5px;margin-bottom:14px}
+.mut{color:var(--mut)}
+.cell{font-weight:700}
+code{background:#f1f4f9;padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(min-width:1440px){.hw,main{max-width:1400px}}
+@media(min-width:1920px){.hw,main{max-width:1680px}.grid{grid-template-columns:repeat(6,1fr)}.scroll{max-height:68vh}}
+@media(max-width:960px){.two{grid-template-columns:1fr}}
+@media(max-width:640px){main{padding:12px}.hw{padding:10px 12px;gap:8px}.hw h1{flex-basis:100%;font-size:16px}.tabs{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.tabs button{white-space:nowrap;padding:7px 10px;min-height:44px;font-size:14px}.btn{min-height:44px}.grid{grid-template-columns:repeat(2,1fr);gap:8px}.kpi{padding:10px}.kpi b{font-size:21px}.card{padding:14px 12px}.card table:not(#tbl) th,.card table:not(#tbl) td{white-space:normal;font-size:13.5px;padding:6px}.row{gap:8px}.login{margin:5vh 12px}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
+.vrow{padding:10px 0;border-top:1px solid var(--line)}.vrow:first-of-type{border-top:0}
+.badge{background:var(--acc2);color:var(--acc);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.badge.main{background:#dcfce7;color:#166534}.badge.pilot{background:#fef3c7;color:#92400e}
+</style>
+</head>
+<body>
+<div id="login" class="login card">
+  <h2>Quản trị khảo sát</h2>
+  <p class="mut" style="margin-top:0">AI or Human Presenter? — nhóm 4 anh em siu nhân</p>
+  <div id="ldemo"></div>
+  <label class="f">Tên đăng nhập</label>
+  <input type="text" id="user" class="w100" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label class="f">Mật khẩu</label>
+  <input type="password" id="pw" class="w100" autocomplete="current-password">
+  <button class="btn w100" id="lbtn" style="margin-top:12px">Đăng nhập</button>
+  <div class="msg bad" id="lmsg"></div>
+</div>
+
+<div id="dash" style="display:none">
+<header><div class="hw"><h1>Quản trị khảo sát</h1>
+  <span id="phaseBadge" class="badge"></span><div class="tabs" id="tabs"><button data-t="ov" class="on">Tổng quan</button><button data-t="data">Dữ liệu</button><button data-t="round">Đợt khảo sát</button><button data-t="cfg">Video & cài đặt</button><button data-t="draw">Bốc thăm</button></div>
+  <button class="btn g" id="reload">Tải lại</button><button class="btn g" id="logout">Đăng xuất</button></div></header>
+<main>
+  <div id="ddemo"></div>
+  <section id="t-ov">
+    <div class="row"><label>Xem dữ liệu của <select id="roundSel"></select></label><label><input type="checkbox" id="inclTest"> Tính cả phản hồi từ link thử (?test=1)</label><span class="mut" id="upd"></span></div>
+    <div class="grid" id="kpis"></div>
+    <div class="two">
+      <div class="card"><h2>Tiến độ theo route (phân ngẫu nhiên 1:1:1:1)</h2><table id="routes"></table></div>
+      <div class="card"><h2>Bị loại trước khi xem video</h2><table id="scr"></table></div>
+    </div>
+    <div class="two">
+      <div class="card"><h2>Kiểm tra chất lượng</h2><table id="qc"></table></div>
+      <div class="card"><h2>Xem nhanh: độ tin cậy thông điệp (TB B1–B3 / C1–C3)</h2><table id="cells"></table><p class="mut" style="font-size:12.5px;margin-bottom:0">Trung bình mô tả theo từng video người xem đã xem (mỗi người đóng góp 2 ô: V và U). Chỉ để theo dõi — phân tích chính thức chạy mô hình hỗn hợp trên dữ liệu tải về.</p></div>
+    </div>
+  </section>
+  <section id="t-data" style="display:none">
+    <div class="card"><div class="row"><input type="search" id="q" placeholder="Lọc theo nội dung bất kỳ…" style="flex:1;min-width:200px">
+      <button class="btn" id="csvNum">Tải CSV mã hóa số (SPSS/R)</button><button class="btn g" id="csvLong">CSV dạng dài (2 dòng/người)</button><button class="btn g" id="csv">CSV gốc</button><button class="btn g" id="csv2">CSV bị loại</button><button class="btn g" id="csv3">CSV phân route</button></div>
+      <div class="mut" style="font-size:12.5px;margin:-4px 0 10px">Các file tải về theo đúng bộ lọc "Xem dữ liệu của" ở tab Tổng quan (hiện: <b id="fltLbl"></b>). Cách mã hóa từng cột: xem Phụ lục mã hóa dữ liệu.</div>
+      <div class="mut" id="dcount" style="margin-bottom:8px"></div>
+      <div class="scroll"><table id="tbl"></table></div>
+      <p class="mut" style="font-size:12.5px">Mã hóa: lựa chọn = thứ tự phương án (1 = phương án đầu). Cột B* là video thứ 1, C* là video thứ 2 người đó xem; xem loại claim ở cột video1_claim / video2_claim, người dẫn ở cột presenter (H = người thật, A = AI).</p></div>
+  </section>
+  <section id="t-cfg" style="display:none">
+    <div class="two">
+    <div class="card"><h2>Video cho 4 điều kiện</h2>
+      <p class="mut" style="margin-top:0">Khuyên dùng <b>tải file .mp4 lên máy chủ</b>: video phát từ chính máy chủ của nhóm, không qua YouTube/Google, người xem không tua tới được và web biết chính xác ai đã xem hết. Tên file được đổi thành mã ngẫu nhiên nên người xem không đoán được điều kiện. File tải lên được ưu tiên hơn link.</p>
+      <div class="vrow"><label class="f">V-H <small>Claim kiểm chứng được · Người thật</small></label>
+        <div class="row" style="margin:0 0 4px"><input type="file" accept="video/mp4,video/webm" id="fVH" style="flex:1;min-width:180px"><button class="btn" data-up="VH" type="button">Tải lên</button></div>
+        <div class="mut" id="sVH" style="font-size:13px"></div>
+        <input type="text" class="w100" id="vVH" placeholder="hoặc dán link https://… (dùng khi chưa tải file)"></div>
+      <div class="vrow"><label class="f">U-H <small>Claim không kiểm chứng được · Người thật</small></label>
+        <div class="row" style="margin:0 0 4px"><input type="file" accept="video/mp4,video/webm" id="fUH" style="flex:1;min-width:180px"><button class="btn" data-up="UH" type="button">Tải lên</button></div>
+        <div class="mut" id="sUH" style="font-size:13px"></div>
+        <input type="text" class="w100" id="vUH" placeholder="hoặc dán link https://… (dùng khi chưa tải file)"></div>
+      <div class="vrow"><label class="f">V-A <small>Claim kiểm chứng được · Bản sao AI</small></label>
+        <div class="row" style="margin:0 0 4px"><input type="file" accept="video/mp4,video/webm" id="fVA" style="flex:1;min-width:180px"><button class="btn" data-up="VA" type="button">Tải lên</button></div>
+        <div class="mut" id="sVA" style="font-size:13px"></div>
+        <input type="text" class="w100" id="vVA" placeholder="hoặc dán link https://… (dùng khi chưa tải file)"></div>
+      <div class="vrow"><label class="f">U-A <small>Claim không kiểm chứng được · Bản sao AI</small></label>
+        <div class="row" style="margin:0 0 4px"><input type="file" accept="video/mp4,video/webm" id="fUA" style="flex:1;min-width:180px"><button class="btn" data-up="UA" type="button">Tải lên</button></div>
+        <div class="mut" id="sUA" style="font-size:13px"></div>
+        <input type="text" class="w100" id="vUA" placeholder="hoặc dán link https://… (dùng khi chưa tải file)"></div>
+<div class="row" style="margin-top:12px">
+        <label>Khung hình <select id="aspect"><option value="16:9">16:9 (ngang)</option><option value="9:16">9:16 (dọc)</option></select></label>
+        <label>Giây tối thiểu (dự phòng) <input type="number" id="minSec" min="0" max="600" style="width:80px"></label>
+        <label>Mục tiêu / route <input type="number" id="target" min="0" style="width:80px"></label>
+      </div>
+      <div class="row"><label><input type="checkbox" id="open"> <b>Đang mở khảo sát</b> (bỏ chọn để đóng)</label></div>
+      <button class="btn" id="save">Lưu cài đặt</button><div class="msg" id="smsg"></div>
+    </div>
+    <div>
+      <div class="card"><h2>Đường link</h2>
+        <p style="margin:0 0 6px">Link gửi người làm khảo sát:</p><code id="lk1">—</code>
+        <p style="margin:12px 0 6px">Link chạy thử (đánh dấu is_test = 1, không bị chặn làm lại):</p><code id="lk2">—</code>
+        <p style="margin:12px 0 6px">Link trang quản trị này:</p><code id="lk3">—</code></div>
+      <div class="card"><h2>Đổi mật khẩu admin</h2>
+        <label class="f">Mật khẩu hiện tại</label><input type="password" id="op" class="w100">
+        <label class="f">Mật khẩu mới <small>(ít nhất 10 ký tự)</small></label><input type="password" id="np" class="w100">
+        <button class="btn" id="cpw" style="margin-top:12px">Đổi mật khẩu</button><div class="msg" id="pmsg"></div></div>
+    </div></div>
+  </section>
+  <section id="t-round" style="display:none">
+    <div class="two">
+    <div class="card"><h2>Đợt đang chạy</h2><div id="curPhase" style="font-size:15px"></div>
+      <p class="mut" style="font-size:13px">Mọi lượt chia route, bài bị loại và bài nộp đều được gắn chế độ và số đợt. Bắt đầu đợt mới <b>không xóa</b> dữ liệu cũ: dữ liệu đợt trước vẫn nằm trong cơ sở dữ liệu, xem và xuất được bằng bộ lọc "Xem dữ liệu của".</p></div>
+    <div class="card"><h2>Bắt đầu đợt mới (reset)</h2>
+      <label class="f">Chế độ của đợt mới</label>
+      <select id="newMode" class="w100"><option value="test">Chạy thử (nhóm test)</option><option value="pilot">Pilot</option><option value="main">Chính thức</option></select>
+      <label class="f">Ghi chú <small>(vd. "Pilot 15 người/nhóm", "Chính thức")</small></label><input type="text" id="newNote" class="w100" maxlength="200">
+      <label style="display:block;margin-top:10px"><input type="checkbox" id="newAllow"> Cho phép thiết bị đã làm ở đợt trước làm lại <small class="mut">(bật khi reset sau các lần test nội bộ; tắt khi chuyển pilot → chính thức để người làm pilot không vào mẫu chính)</small></label>
+      <label class="f">Gõ <b>RESET</b> để xác nhận</label><input type="text" id="newConfirm" class="w100" autocomplete="off">
+      <button class="btn" id="newRound" style="margin-top:12px">Bắt đầu đợt mới</button><div class="msg" id="rmsg"></div>
+      <p class="mut" style="font-size:12.5px">Khi bắt đầu đợt mới: số thứ tự đợt tăng 1, bộ chia route khối 4 bắt đầu lại từ đầu, thống kê ở tab Tổng quan chuyển sang đợt mới. Nên tải CSV của đợt cũ trước khi reset để lưu trữ.</p></div>
+    </div>
+    <div class="card"><h2>Lịch sử các đợt</h2><div class="scroll" style="max-height:none"><table id="rounds"></table></div></div>
+  </section>
+  <section id="t-draw" style="display:none">
+    <div class="card" style="max-width:620px"><h2>Bốc thăm 300.000 VNĐ</h2>
+      <p class="mut" style="margin-top:0">Email nằm ở bảng riêng trong cơ sở dữ liệu, không kèm thời gian hay mã phản hồi, không lưu thứ tự đăng ký — nên không ghép được với câu trả lời. Mỗi người nộp bài chỉ có một lượt đăng ký. Bấm <b>Xóa toàn bộ danh sách</b> sau khi trao quà.</p>
+      <div class="kpi" style="margin-bottom:12px"><b id="dn">0</b><span>email đăng ký bốc thăm</span></div>
+      <div class="row"><button class="btn" id="pick">Chọn ngẫu nhiên 1 người</button><button class="btn g" id="dcsv">Tải danh sách email</button><button class="btn g" id="dclr">Xóa toàn bộ danh sách</button></div>
+      <div id="winner" style="font-size:20px;font-weight:700;color:var(--ok)"></div></div>
+  </section>
+</main>
+</div>
+
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Caddy tự xin và gia hạn chứng chỉ HTTPS (Let's Encrypt) cho tên miền.
+# KHÔNG có chỉ thị "log" → Caddy không ghi nhật ký truy cập, nên không lưu IP người truy cập.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 400MB
+	}
+	header -Server
+	reverse_proxy app:3000
+}

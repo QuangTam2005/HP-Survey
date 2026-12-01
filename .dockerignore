@@ -1,0 +1,8 @@
+.env
+.git
+backups
+**/node_modules
+app/data
+seed-videos
+nginx.conf.example
+*.md
