@@ -7,8 +7,9 @@ let TOKEN = null, D = null;
 const MOCK = (() => {
   const H = ['timestamp','response_id','mode','round','is_test','route','presenter','video1_claim','video2_claim','duration_sec','v1_watch_sec','v1_completed','v2_watch_sec','v2_completed','part2_order','device',
     'A1','A2','E2','E3','Pos7','F1','Neg8','Pos11','Neg9','F2','Pos12','Neg10','Pos17','F3','Neg15','Pos18','Neg19','A6','A7',
-    'B1','B2','B3','B8','B9','B10','B4','B5','B6','B6a','B7','VC1','B11','TECH1V','TECH1A','C1','C2','C3','C4','C5','C6','C6a','C7','VC2','C8','TECH2V','TECH2A',
-    'DG1','TR1','TR2','TR3','EX1','EX2','EX3','D3','D4','D5','D6','D6_other','ER1','HI1','E1'];
+    'B1','B2','B3','B8','B9','B10','TECH1V','TECH1A','C1','C2','C3','TECH2V','TECH2A',
+    'DG1','D6','D6_other','D3','D4','D5','TR1','TR2','TR3','EX1','EX2','EX3','ER1','HI1',
+    'B4','B4b','B5','B6','B7','B11','C4','C4b','C5','C6','C7','C8','E1'];
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const T = { 1: ['V','U'], 2: ['U','V'], 3: ['V','U'], 4: ['U','V'] };
   const rows = Array.from({ length: 37 }, (_, i) => {
@@ -142,9 +143,17 @@ function renderAll() {
     ['Bài nộp trùng y hệt bài trước (cùng dấu vân câu trả lời)', (() => { const seen = new Set(); let n = 0; R.forEach(o => { if (!o.answers_hash) return; if (seen.has(o.answers_hash)) n++; else seen.add(o.answers_hash); }); return n; })()],
     ['Nhận diện đúng nhãn (E1 khớp người dẫn)', R.filter(o => (o.presenter === 'H' && +o.E1 === 1) || (o.presenter === 'A' && +o.E1 === 2)).length],
     ['Xem hết cả 2 video', R.filter(o => +o.v1_completed === 1 && +o.v2_completed === 1).length],
-    ['Video phát bình thường cả 2 lần (TECH V)', R.filter(o => +o.TECH1V === 1 && +o.TECH2V === 1).length],
-    ['Nghe rõ cả 2 lần (TECH A)', R.filter(o => +o.TECH1A === 1 && +o.TECH2A === 1).length]];
-  $('#qc').innerHTML = '<tr><th>Chỉ báo</th><th class="n">Số</th><th class="n">%</th></tr>' + qc.map(q => `<tr><td>${q[0]}</td><td class="n">${q[1]}</td><td class="n">${pct(q[1], R.length)}</td></tr>`).join('');
+    ['Video không bị gián đoạn cả 2 lần (TECH V = Không)', R.filter(o => +o.TECH1V === 1 && +o.TECH2V === 1).length],
+    ['Nghe rõ cả 2 lần (TECH A = Rõ)', R.filter(o => +o.TECH1A === 1 && +o.TECH2A === 1).length],
+    ['Không nghe được ở ít nhất 1 video (TECH A = 3) — loại trong phân tích độ nhạy', R.filter(o => +o.TECH1A === 3 || +o.TECH2A === 3).length]];
+  // Pilot 2 — tiêu chí duyệt video: EVI(V) − EVI(U) ≥ 0,5; cận dưới CI95 > 0; cùng chiều ở hai nhóm người dẫn (chỉ người đạt A7, đủ EVI hai video)
+  const evd = g => R.filter(o => +o.A7 === 2 && (!g || o.presenter === g)).map(o => { const w = codeWide(o); return (w.EVI_V === '' || w.EVI_U === '') ? null : w.EVI_V - w.EVI_U; }).filter(x => x !== null);
+  const tcrit = df => 1.96 + 2.4 / Math.max(df, 1); // xấp xỉ t(0,975; df), sai số < 0,03 khi df ≥ 10
+  const evRow = (lab, g) => { const a = evd(g); if (a.length < 2) return [lab, '—', 'n=' + a.length]; const m = mean(a), se = sd(a) / Math.sqrt(a.length), lo = m - tcrit(a.length - 1) * se;
+    return [lab, m.toFixed(2), 'CI95 ≈ [' + lo.toFixed(2) + '; ' + (m + tcrit(a.length - 1) * se).toFixed(2) + '], n=' + a.length]; };
+  const ev = [evRow('EVI V − U, chung', ''), evRow('EVI V − U, người thật (H)', 'H'), evRow('EVI V − U, AI (A)', 'A')];
+  qc.push(...ev.map(r => [r[0] + ' · ' + r[2], r[1]]));
+  $('#qc').innerHTML = '<tr><th>Chỉ báo</th><th class="n">Số</th><th class="n">%</th></tr>' + qc.map(q => `<tr><td>${esc(q[0])}</td><td class="n">${esc(q[1])}</td><td class="n">${/^EVI/.test(q[0]) ? '' : pct(q[1], R.length)}</td></tr>`).join('');
   const cell = {};
   R.forEach(o => [['B', o.video1_claim], ['C', o.video2_claim]].forEach(([p, cl]) => {
     const v = [1, 2, 3].map(i => +o[p + i]).filter(x => x > 0); if (v.length < 3) return;
@@ -169,7 +178,8 @@ function renderTable() {
 }
 $('#q').oninput = () => D && renderTable();
 function dl(name, headers, rows) {
-  const q = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n;']/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  // Chặn chèn công thức vào Excel, nhưng giữ nguyên số âm (D_MC = -0.6667) để SPSS/R đọc được
+  const q = v => { if (typeof v === 'number') return String(v); v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n;']/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   const csv = '﻿' + [headers].concat(rows).map(r => r.map(q).join(',')).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -188,29 +198,33 @@ $('#csvLong').onclick = () => { const L = objs(D.responses).filter(keepRow).flat
 const num = v => (v === '' || v == null || isNaN(+v)) ? '' : +v;
 const avg = arr => { const x = arr.map(num); return x.some(v => v === '') ? '' : +(x.reduce((s, v) => s + v, 0) / x.length).toFixed(4); };
 const ITEMS_P2 = ['Pos7','Pos11','Pos12','Pos17','Pos18','Neg8','Neg9','Neg10','Neg15','Neg19','F1','F2','F3'];
-const PER_VIDEO = [['MC1','1'],['MC2','2'],['MC3','3'],['EVI','4'],['VER','5'],['REL','6'],['DEP','6a'],['NAT','7']];
+const PER_VIDEO = [['MC1','1'],['MC2','2'],['MC3','3'],['EVI','4'],['ESUF','4b'],['VER','5'],['REL','6'],['NAT','7']];
 const CORRECT_RECALL = { V: 2, U: 1 };
 function perVideo(o, claim) { // lấy các câu của video có loại claim = V hoặc U
   const pre = o.video1_claim === claim ? 'B' : 'C', idx = pre === 'B' ? 1 : 2, out = {};
   PER_VIDEO.forEach(([k, n]) => out[k] = num(o[pre + n]));
-  out.VC = num(o['VC' + idx]); out.REC = num(o[pre === 'B' ? 'B11' : 'C8']);
+  out.REC = num(o[pre === 'B' ? 'B11' : 'C8']);
   out.REC_ok = out.REC === '' ? '' : (out.REC === CORRECT_RECALL[claim] ? 1 : 0);
   out.TECHV = num(o['TECH' + idx + 'V']); out.TECHA = num(o['TECH' + idx + 'A']);
   out.WATCH = num(o['v' + idx + '_watch_sec']); out.DONE = num(o['v' + idx + '_completed']); out.INTR = num(o['v' + idx + '_interrupts']);
   out.POS = idx; out.MC = avg([out.MC1, out.MC2, out.MC3]);
   return out;
 }
-const WIDE_COLS = ['response_id','mode','round','is_test','route','presenter','order_U_first','device','duration_sec','t_p1','t_p2','t_v1','t_v2','t_p5','t_p6','t_p7','t_review',
-  'A1','A2','E2','E3'].concat(ITEMS_P2, ['A6','A7'],
-  ...['V','U'].map(c => ['MC1','MC2','MC3','MC','EVI','VER','REL','DEP','NAT','VC','REC','REC_ok','TECHV','TECHA','WATCH','DONE','INTR','POS'].map(k => k + '_' + c)),
+const WIDE_COLS = ['response_id','mode','round','is_test','route','presenter','order_U_first','device','duration_sec','t_p1','t_p2','t_v1','t_v2','t_p5','t_p6','t_p7','t_p8','t_review',
+  'A1','A2','E2','E3'].concat(ITEMS_P2, ['A6','A7','A7_ok','NOHEAR_any'],
+  ...['V','U'].map(c => ['MC1','MC2','MC3','MC','EVI','ESUF','VER','REL','NAT','REC','REC_ok','TECHV','TECHA','WATCH','DONE','INTR','POS'].map(k => k + '_' + c)),
   ['D_MC','M_MC','PI1','PI2','PI3','PI','PI_after_U','POS_AI','NEG_AI','TR1','TR2','TR3','TR','EX1','EX2','EX3','EX','D3','D4','D5','ACC','D6','D6_other','ER1','HI1','E1','E1_ok','DG1','DG1_code']);
 function codeWide(o) {
   const r = { response_id: o.response_id, mode: { test: 1, pilot: 2, main: 3 }[o.mode] || '', round: num(o.round), is_test: num(o.is_test), route: num(o.route),
     presenter: o.presenter === 'H' ? 1 : o.presenter === 'A' ? 0 : '', order_U_first: o.video1_claim === 'U' ? 1 : 0, device: o.device === 'mobile' ? 1 : 0 };
-  ['duration_sec','t_p1','t_p2','t_v1','t_v2','t_p5','t_p6','t_p7','t_review','A1','A2','E2','E3','A6','A7','TR1','TR2','TR3','EX1','EX2','EX3','D3','D4','D5','D6','ER1','HI1','E1'].concat(ITEMS_P2).forEach(c => r[c] = num(o[c]));
+  ['duration_sec','t_p1','t_p2','t_v1','t_v2','t_p5','t_p6','t_p7','t_p8','t_review','A1','A2','E2','E3','A6','A7','TR1','TR2','TR3','EX1','EX2','EX3','D3','D4','D5','D6','ER1','HI1','E1'].concat(ITEMS_P2).forEach(c => r[c] = num(o[c]));
   ['V','U'].forEach(c => { const p = perVideo(o, c); Object.keys(p).forEach(k => r[k + '_' + c] = p[k]); });
-  r.D_MC = (r.MC_U === '' || r.MC_V === '') ? '' : +(r.MC_U - r.MC_V).toFixed(4);
-  r.M_MC = (r.MC_U === '' || r.MC_V === '') ? '' : +((r.MC_U + r.MC_V) / 2).toFixed(4);
+  // Tính từ tổng điểm gốc (không từ trung bình đã làm tròn) để D_MC không lệch 0,0001
+  const sV = r.MC1_V + r.MC2_V + r.MC3_V, sU = r.MC1_U + r.MC2_U + r.MC3_U;
+  r.D_MC = (r.MC_U === '' || r.MC_V === '') ? '' : +((sU - sV) / 3).toFixed(4);
+  r.M_MC = (r.MC_U === '' || r.MC_V === '') ? '' : +((sU + sV) / 6).toFixed(4);
+  r.A7_ok = r.A7 === '' ? '' : (r.A7 === 2 ? 1 : 0);
+  r.NOHEAR_any = (r.TECHA_V === '' || r.TECHA_U === '') ? '' : (r.TECHA_V === 3 || r.TECHA_U === 3 ? 1 : 0);
   r.PI1 = num(o.B8); r.PI2 = num(o.B9); r.PI3 = num(o.B10); r.PI = avg([o.B8, o.B9, o.B10]); r.PI_after_U = r.order_U_first;
   r.POS_AI = avg(['Pos7','Pos11','Pos12','Pos17','Pos18'].map(c => o[c])); r.NEG_AI = avg(['Neg8','Neg9','Neg10','Neg15','Neg19'].map(c => o[c]));
   r.TR = avg([o.TR1, o.TR2, o.TR3]); r.EX = avg([o.EX1, o.EX2, o.EX3]); r.ACC = avg([o.D3, o.D4, o.D5]);
@@ -218,12 +232,12 @@ function codeWide(o) {
   r.D6_other = o.D6_other || ''; r.DG1 = o.DG1 || ''; r.DG1_code = '';
   return r;
 }
-const LONG_COLS = ['response_id','mode','round','is_test','route','presenter','claim_U','position','order_U_first','MC1','MC2','MC3','MC','EVI','VER','REL','DEP','NAT','VC','REC_ok','TECHV','TECHA','WATCH','DONE','INTR','POS_AI','NEG_AI','A6','PI','E1_ok','device'];
+const LONG_COLS = ['response_id','mode','round','is_test','route','presenter','claim_U','position','order_U_first','A7_ok','MC1','MC2','MC3','MC','EVI','ESUF','VER','REL','NAT','REC_ok','TECHV','TECHA','WATCH','DONE','INTR','POS_AI','NEG_AI','A6','PI','E1_ok','device'];
 function codeLong(o) {
   const w = codeWide(o);
   return ['V','U'].map(c => { const p = perVideo(o, c);
-    return { response_id: w.response_id, mode: w.mode, round: w.round, is_test: w.is_test, route: w.route, presenter: w.presenter, claim_U: c === 'U' ? 1 : 0, position: p.POS, order_U_first: w.order_U_first,
-      MC1: p.MC1, MC2: p.MC2, MC3: p.MC3, MC: p.MC, EVI: p.EVI, VER: p.VER, REL: p.REL, DEP: p.DEP, NAT: p.NAT, VC: p.VC, REC_ok: p.REC_ok, TECHV: p.TECHV, TECHA: p.TECHA,
+    return { response_id: w.response_id, mode: w.mode, round: w.round, is_test: w.is_test, route: w.route, presenter: w.presenter, claim_U: c === 'U' ? 1 : 0, position: p.POS, order_U_first: w.order_U_first, A7_ok: w.A7_ok,
+      MC1: p.MC1, MC2: p.MC2, MC3: p.MC3, MC: p.MC, EVI: p.EVI, ESUF: p.ESUF, VER: p.VER, REL: p.REL, NAT: p.NAT, REC_ok: p.REC_ok, TECHV: p.TECHV, TECHA: p.TECHA,
       WATCH: p.WATCH, DONE: p.DONE, INTR: p.INTR, POS_AI: w.POS_AI, NEG_AI: w.NEG_AI, A6: w.A6, PI: w.PI, E1_ok: w.E1_ok, device: w.device }; });
 }
 

@@ -32,43 +32,53 @@ const P2 = [['Pos7','Tôi quan tâm đến việc sử dụng các hệ thống 
  ['Neg10','Tôi nghĩ trí tuệ nhân tạo là nguy hiểm.'],['Pos17','Phần lớn xã hội sẽ được hưởng lợi từ một tương lai có nhiều trí tuệ nhân tạo.'],
  ['F3','Tôi so sánh giá giữa các cửa hàng trước khi mua hàng.'],['Neg15','Tôi rùng mình khó chịu khi nghĩ đến những ứng dụng của trí tuệ nhân tạo trong tương lai.'],
  ['Pos18','Tôi muốn sử dụng trí tuệ nhân tạo trong công việc của mình.'],['Neg19','Những người như tôi sẽ chịu thiệt nếu trí tuệ nhân tạo ngày càng được sử dụng nhiều hơn.']];
-const VCOPT = ['Trước khi mua — tôi có thể tự kiểm tra trước khi mua','Sau khi mua và sử dụng — tôi chỉ tự kiểm tra được sau khi mua và dùng','Chỉ người có chuyên môn mới xác định được — tôi không tự kiểm tra được','Không ai xác định được — ngay cả người có chuyên môn cũng không xác định được','Tôi không chắc'];
-const YN = ['Có','Một phần','Không'];
+const LK7 = ['Rất khó xảy ra','Khó xảy ra','Hơi khó xảy ra','Trung lập','Hơi có khả năng','Có khả năng','Rất có khả năng xảy ra'];
+const TECHV = ['Không','Có','Không nhớ'];
+const TECHA = ['Rõ','Một phần','Không nghe được'];
+// Nhãn nguồn: web lặp nguyên văn nhãn trong video, ngay dưới khung video, giống hệt nhau ở mọi điều kiện (chỉ khác chữ)
+const LABEL = { H: 'Người dẫn & giọng nói thật', A: 'Người dẫn & giọng nói tạo bằng AI' };
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 // A7 (câu kiểm tra sự chú ý dạng yêu cầu chọn mức 2): luôn là câu 18, ngay sau 13 câu được trộn
 const A7ITEM = ['A7','Để xác nhận bạn đang đọc kỹ, ở câu này vui lòng chọn mức 2 (Không đồng ý).'];
 const P2ORDER = shuffle(P2).concat([A7ITEM]);
 // Câu nhớ lại riêng theo loại video (giá trị lưu = thứ tự gốc của phương án: 1–3; 4 = Tôi không nhớ)
 const RECALL = {
-  V: { q: 'Theo video bạn vừa xem, ba lô nặng bao nhiêu khi để trống?', opts: ['0,6 kg', '0,8 kg', '1,2 kg'], correct: 2 },
-  U: { q: 'Theo video bạn vừa xem, người thử thấy lưng thoáng, không bị bí trong tình huống nào?', opts: ['Khi đi ngoài trời nắng nóng', 'Khi đi dưới mưa', 'Khi ngồi trong phòng máy lạnh'], correct: 1 }
+  V: { q: 'Theo video này, ba lô nặng bao nhiêu khi để trống?', opts: ['0,6 kg', '0,8 kg', '1,2 kg'], correct: 2 },
+  U: { q: 'Theo video này, người thử thấy lưng thoáng, không bị bí trong tình huống nào?', opts: ['Khi đi ngoài trời nắng nóng', 'Khi đi dưới mưa', 'Khi ngồi trong phòng máy lạnh'], correct: 1 }
 };
 const RECALL_ORDER = { 1: shuffle([0, 1, 2]), 2: shuffle([0, 1, 2]) };
 function recallDef(k) { const t = st.route ? st.route.types[k - 1][0] : 'V'; return RECALL[t]; }
 
 let N = 0; const num = () => ++N;
+// Ngay sau mỗi video chỉ hỏi độ tin cậy thông điệp (MC), ý định mua (sau video 1) và 2 câu kỹ thuật.
+// Mọi câu chẩn đoán (EVI, ESUF, VER, REL, NAT, nhớ lại) nằm ở Phần 7 sau khi đã chấm cả hai video.
 function videoSec(k) {
   const p = k === 1 ? 'B' : 'C';
-  const q = k === 1 ? ['B4','B5','B6','B6a','B7'] : ['C4','C5','C6','C6a','C7'];
   const b = [
-    { t: 'p', html: '<b>Vui lòng trả lời các câu hỏi sau chỉ dựa trên video bạn vừa xem.</b>' },
-    { t: 'grid', scale: C7, intro: 'Khi nghĩ về thông tin sản phẩm được truyền đạt trong video, mỗi từ sau mô tả thông tin đó phù hợp đến mức nào?',
+    { t: 'grid', scale: C7, intro: 'Mỗi từ hoặc cụm từ dưới đây mô tả thông tin về ba lô mà video vừa truyền đạt phù hợp đến mức nào?',
       items: [[p + '1','Chính xác'],[p + '2','Chân thực'],[p + '3','Có thể tin được']] }];
   if (k === 1) b.push({ t: 'sd', intro: 'Nếu đang chọn một chiếc ba lô để dùng hằng ngày, bạn đánh giá ý định mua chiếc ba lô trong video như thế nào? <i>(Chọn ô gần với cụm từ phù hợp hơn)</i>',
       items: [['B8','Chắc chắn không có ý định mua','Chắc chắn có ý định mua'],['B9','Mức độ quan tâm mua rất thấp','Mức độ quan tâm mua rất cao'],['B10','Có lẽ sẽ không mua','Có lẽ sẽ mua']] });
-  b.push({ t: 'grid', scale: L7, intro: 'Vui lòng cho biết mức độ đồng ý của bạn với các nhận định sau theo thang 7 điểm:',
-    items: [[q[0],'Video cho thấy bằng chứng trực tiếp hỗ trợ những nhận định về sản phẩm.'],
-      [q[1],'Trước khi mua, tôi có thể tự kiểm tra những nhận định về sản phẩm này có đúng hay không mà không cần dựa vào video này.'],
-      [q[2],'Khi đánh giá độ tin cậy của thông tin sản phẩm, tôi đã dựa vào những gì người dẫn nói.'],
-      [q[3],'Để đánh giá độ tin cậy của thông tin sản phẩm, tôi cần dựa vào những gì người dẫn nói.'],
-      [q[4],'Cách trình bày của người dẫn trong video này tự nhiên.']] });
-  b.push({ t: 'single', code: k === 1 ? 'VC1' : 'VC2', q: 'Phương án nào sau đây mô tả phù hợp nhất thời điểm hoặc cách bạn có thể xác định những nhận định về sản phẩm trong video là đúng hay không?', opts: VCOPT });
-  b.push({ t: 'single', code: k === 1 ? 'B11' : 'C8', recall: k, q: 'Câu hỏi về chi tiết trong video vừa xem', opts: ['', '', '', 'Tôi không nhớ'] });
-  b.push({ t: 'single', code: 'TECH' + k + 'V', q: 'Video có phát bình thường từ đầu đến cuối không?', opts: YN });
-  b.push({ t: 'single', code: 'TECH' + k + 'A', q: 'Bạn có nghe rõ lời của người dẫn trong suốt video không?', opts: YN });
+  b.push({ t: 'single', code: 'TECH' + k + 'V', q: 'Video có bị gián đoạn khi phát không?', opts: TECHV });
+  b.push({ t: 'single', code: 'TECH' + k + 'A', q: 'Bạn có nghe rõ lời người dẫn trong video không?', opts: TECHA });
   return { id: 'v' + k, title: 'Phần ' + (k + 2) + ' — Video ' + k, short: 'Video ' + k, video: k, blocks: b };
 }
-const SECTIONS = [
+// Phần 7: nhìn lại từng video. ESUF (B4b, C4b) chỉ có ở đợt pilot
+function reviewBlocks(k, pilot) {
+  const p = k === 1 ? 'B' : 'C', items = [[p + '4','Video này cho thấy minh chứng trực quan cho các nhận định về ba lô.']];
+  if (pilot) items.push([p + '4b','Những gì tôi nhìn thấy trong video này đủ để tôi đối chiếu các nhận định về ba lô.', null, true]);
+  items.push([p + '5','Nếu được kiểm tra trực tiếp chiếc ba lô trước khi mua, tôi có thể tự xác định ngay các nhận định trong video này đúng hay sai mà không cần dùng thử.'],
+    [p + '6','Khi đánh giá độ tin cậy của thông tin trong video này, tôi đã dựa vào những gì người dẫn nói.'],
+    [p + '7','Cách trình bày của người dẫn trong video này tự nhiên.']);
+  return [
+    { t: 'p', html: '<b>' + (k === 1 ? 'Video thứ nhất (video bạn xem trước)' : 'Video thứ hai (video bạn xem sau)') + '</b>' },
+    { t: 'grid', scale: L7, intro: 'Vui lòng cho biết mức độ đồng ý của bạn với các nhận định sau về <b>' + (k === 1 ? 'video thứ nhất' : 'video thứ hai') + '</b>:', items },
+    { t: 'single', code: k === 1 ? 'B11' : 'C8', recall: k, q: 'Câu hỏi về chi tiết trong video', opts: ['', '', '', 'Tôi không nhớ'] }];
+}
+let SECTIONS = [], QS = {}, QORDER = [], TOTAL = 0, CANON = [];
+function buildSections(pilot) {
+N = 0;
+SECTIONS = [
   { id: 'intro', title: 'Thư ngỏ & đồng ý tham gia', short: 'Thư ngỏ' },
   { id: 'p1', title: 'Phần 1 — Câu hỏi sàng lọc và thông tin cá nhân', short: 'Sàng lọc & thông tin', blocks: [
     { t: 'p', html: '<i>Vui lòng trả lời một vài câu hỏi ngắn để chúng tôi xác nhận bạn phù hợp với đối tượng nghiên cứu.</i>' },
@@ -83,34 +93,38 @@ const SECTIONS = [
   videoSec(1), videoSec(2),
   { id: 'p5', title: 'Phần 5 — Câu hỏi mở', short: 'Câu hỏi mở', blocks: [
     { t: 'text', code: 'DG1', optional: true, q: 'Theo bạn, nghiên cứu này tìm hiểu điều gì? <i style="font-weight:400;color:#5b6677">(Không bắt buộc — bạn có thể bỏ trống nếu không chắc)</i>' }] },
-  { id: 'p6', title: 'Phần 6 — Đánh giá về người dẫn', short: 'Đánh giá người dẫn', blocks: [
+  { id: 'p6', title: 'Phần 6 — Về người dẫn trong hai video', short: 'Về người dẫn', blocks: [
+    { t: 'single', code: 'D6', q: 'Nếu những nhận định về sản phẩm hóa ra sai, theo bạn ai sẽ chịu trách nhiệm chính?', other: 8,
+      opts: ['Người dẫn','Người đã thử chiếc ba lô','Người bán hoặc thương hiệu','Người hoặc tổ chức sản xuất video','Hai hoặc nhiều bên chịu trách nhiệm ngang nhau','Không ai','Tôi không xác định được','Khác (ghi rõ)'] },
+    { t: 'grid', scale: LK7, intro: 'Giả sử sau khi hai video được đăng, có người phát hiện một thông tin về ba lô bị sai. Theo bạn, mỗi việc sau đây có khả năng xảy ra đến mức nào?',
+      items: [['D3','Người dẫn xuất hiện trong hai video được yêu cầu giải thích vì sao thông tin sai đã được đưa vào video.'],
+        ['D4','Người dẫn xuất hiện trong hai video được yêu cầu trả lời thắc mắc của người xem về thông tin sai.'],
+        ['D5','Người dẫn xuất hiện trong hai video được yêu cầu công khai đính chính thông tin sai.']] },
     { t: 'sd', intro: 'Khi nghĩ về người dẫn trong cả hai video với vai trò người truyền đạt thông tin sản phẩm, bạn đánh giá người dẫn như thế nào? <i>(Chọn ô gần với cụm từ phù hợp hơn)</i>',
       items: [['TR1','Không thể trông cậy','Có thể trông cậy'],['TR2','Không trung thực','Trung thực'],['TR3','Không đáng tin cậy','Đáng tin cậy'],
         ['EX1','Không có chuyên môn','Có chuyên môn'],['EX2','Thiếu hiểu biết','Am hiểu'],['EX3','Không đủ năng lực','Đủ năng lực']] },
-    { t: 'grid', scale: L7, intro: 'Vui lòng cho biết mức độ đồng ý của bạn với các nhận định sau theo thang 7 điểm:',
-      items: [['D3','Người dẫn có thể bị yêu cầu giải trình nếu thông tin về sản phẩm đã được truyền đạt là không chính xác.'],
-        ['D4','Người dẫn có thể phải chịu hậu quả nếu những nhận định về sản phẩm được xác định là không chính xác.'],
-        ['D5','Người dẫn có thể bị quy trách nhiệm về tính chính xác của thông tin sản phẩm đã được truyền đạt.']] },
-    { t: 'single', code: 'D6', q: 'Nếu những nhận định về sản phẩm hóa ra sai, theo bạn ai sẽ chịu trách nhiệm chính?', other: 8,
-      opts: ['Người dẫn','Người đã thử chiếc ba lô','Người bán hoặc thương hiệu','Người hoặc tổ chức sản xuất video','Nhiều bên trong số trên','Không ai','Tôi không xác định được','Khác (ghi rõ)'] },
     { t: 'grid', scale: L7, intro: 'Vui lòng cho biết mức độ đồng ý của bạn với nhận định sau theo thang 7 điểm:', items: [['ER1','Người dẫn khiến tôi cảm thấy bất an.']] },
     { t: 'num', code: 'HI1', q: 'Theo bạn, bao nhiêu thông tin về sản phẩm trong hai video có nguồn gốc từ một người đã thực sự dùng chiếc ba lô?',
       ends: ['1 = Không có thông tin nào', '4 = Khoảng một nửa', '7 = Toàn bộ thông tin'] }] },
-  { id: 'p7', title: 'Phần 7 — Câu hỏi cuối', short: 'Câu hỏi cuối', blocks: [
-    { t: 'p', html: '<i>Câu hỏi cuối cùng về các video bạn đã xem.</i>' },
-    { t: 'single', code: 'E1', q: 'Nhãn trên màn hình trong các video ghi gì?', opts: ['Người dẫn và giọng nói thật','Người dẫn và giọng nói được tạo bằng AI','Không có nhãn','Tôi không nhớ'] }] },
+  { id: 'p7', title: 'Phần 7 — Nhìn lại từng video', short: 'Nhìn lại từng video', blocks: [
+    { t: 'p', html: 'Phần này hỏi lại về từng video. <b>“Video thứ nhất”</b> là video bạn xem trước, <b>“video thứ hai”</b> là video bạn xem sau.' }]
+    .concat(reviewBlocks(1, pilot), reviewBlocks(2, pilot)) },
+  { id: 'p8', title: 'Phần 8 — Câu hỏi cuối', short: 'Câu hỏi cuối', blocks: [
+    { t: 'single', code: 'E1', q: 'Dòng chữ nhãn trên màn hình trong các video ghi gì?', opts: [LABEL.H, LABEL.A, 'Không có nhãn', 'Không nhớ / không chắc'] }] },
   { id: 'review', title: 'Xem lại câu trả lời', short: 'Xem lại & gửi' },
   { id: 'thanks', title: 'Lời cảm ơn', short: 'Hoàn tất' }
 ];
-// Đánh số câu 1–60 và lập danh sách câu hỏi
-const QS = {}; const QORDER = [];
+// Đánh số câu (56 câu; ở pilot hai câu ESUF mang số phụ, ví dụ 46b) và lập danh sách câu hỏi
+QS = {}; QORDER = [];
 SECTIONS.forEach(s => { s.qs = []; (s.blocks || []).forEach(b => {
-  const add = (code, o) => { o.code = code; o.n = num(); o.sec = s.id; QS[code] = o; QORDER.push(code); s.qs.push(code); return o; };
-  if (b.t === 'grid' || b.t === 'sd') b.items = b.items.map(it => add(it[0], { kind: b.t, text: it[1], r: it[2], scale: b.scale }));
+  const add = (code, o, sub) => { o.code = code; o.n = sub ? N + 'b' : num(); o.sec = s.id; QS[code] = o; QORDER.push(code); s.qs.push(code); return o; };
+  if (b.t === 'grid' || b.t === 'sd') b.items = b.items.map(it => add(it[0], { kind: b.t, text: it[1], r: it[2], scale: b.scale }, it[3]));
   else if (b.t !== 'p') b.item = add(b.code, { kind: b.t, text: b.q, opts: b.opts, other: b.other, optional: b.optional, ends: b.ends, recall: b.recall });
 }); });
-const TOTAL = QORDER.length; // 60
-const CANON = ['A1','A2','E2','E3'].concat(P2.map(x => x[0]), ['A6','A7']).concat(QORDER.filter(c => QS[c].n >= 20));
+TOTAL = QORDER.length; // 56 (58 ở pilot)
+CANON = QORDER.slice();
+}
+buildSections(false);
 
 /* ================= State ================= */
 const st = { idx: 0, furthest: 0, floor: 0, ans: {}, id: null, test: false, t0: null, route: null, vid: {}, cfg: { minSec: 40, aspect: '16:9' }, done: false, ended: null };
@@ -188,7 +202,7 @@ function render() {
   if (s.id === 'intro') html = introHtml();
   else if (s.id === 'review') html = reviewHtml();
   else if (s.id === 'thanks') html = thanksHtml();
-  else if (s.video) html = `<div class="card"><h1>${s.title}</h1><p class="lead">Vui lòng bật âm thanh và xem hết video (khoảng 40 giây). Video phát liên tục, không tua và không tạm dừng được; câu hỏi sẽ hiện ra bên dưới khi video kết thúc.</p><div id="vh"></div><div class="gate" id="gate"></div></div><hr><div class="card ${st.vid[s.id] && st.vid[s.id].ok ? '' : 'locked'}" id="vq">${rBlocks(s)}</div>`;
+  else if (s.video) html = `<div class="card"><h1>${s.title}</h1>${s.video === 1 ? '<p class="ctx"><b>Hãy hình dung bạn đang cân nhắc mua một chiếc ba lô qua mạng. Bạn sẽ xem hai video đánh giá chiếc ba lô này.</b></p>' : ''}<p class="lead">Vui lòng bật âm thanh và xem hết video (khoảng 40 giây). Video phát liên tục, không tua và không tạm dừng được; câu hỏi sẽ hiện ra bên dưới khi video kết thúc.</p><div id="vh"></div><div class="gate" id="gate"></div></div><hr><div class="card ${st.vid[s.id] && st.vid[s.id].ok ? '' : 'locked'}" id="vq">${rBlocks(s)}</div>`;
   else html = `<div class="card"><h1>${s.title}</h1><p class="sub">${qRange(s)}</p>${rBlocks(s)}</div>`;
   app.innerHTML = demo + html;
   // restore text inputs
@@ -199,7 +213,7 @@ function render() {
   back.style.visibility = canBack() ? 'visible' : 'hidden';
   next.disabled = false;
   $('#nav').style.display = s.id === 'thanks' || st.ended ? 'none' : '';
-  next.textContent = s.id === 'intro' ? 'Tôi đồng ý tham gia →' : s.id === 'review' ? 'Gửi câu trả lời' : s.id === 'p7' ? 'Xem lại trước khi gửi →' : 'Tiếp tục →';
+  next.textContent = s.id === 'intro' ? 'Tôi đồng ý tham gia →' : s.id === 'review' ? 'Gửi câu trả lời' : s.id === 'p8' ? 'Xem lại trước khi gửi →' : 'Tiếp tục →';
   if (s.video) { mountVideo(s); if (!(st.vid[s.id] && st.vid[s.id].ok)) next.disabled = true; }
   if (s.id === 'thanks') wireThanks();
   window.scrollTo(0, 0);
@@ -211,7 +225,7 @@ function introHtml() {
   return `<div class="card"><h1>KHẢO SÁT NGHIÊN CỨU KHOA HỌC</h1><p class="lead">Cách người xem đánh giá thông tin trong video đánh giá sản phẩm</p></div>
   <div class="card"><p>Xin chào bạn,</p>
   <p>Chúng tôi là nhóm sinh viên Trường Đại học FPT TP.HCM đang thực hiện đề tài nghiên cứu khoa học sinh viên dưới sự hướng dẫn của thầy Võ Ngọc Hiền. Nghiên cứu tìm hiểu cách người xem đánh giá thông tin sản phẩm trong các video đánh giá sản phẩm ngắn.</p>
-  <p><b>Bảng khảo sát gồm 60 câu hỏi và 2 video ngắn (khoảng 40 giây mỗi video), dự kiến mất khoảng 13–15 phút. Vui lòng bật âm thanh và dành trọn khoảng 40 giây cho mỗi video: video phát liên tục, không tua hay tạm dừng được.</b></p>
+  <p><b>Bảng khảo sát gồm ${TOTAL} câu hỏi và 2 video ngắn (khoảng 40 giây mỗi video), dự kiến mất khoảng 12–14 phút. Vui lòng bật âm thanh và dành trọn khoảng 40 giây cho mỗi video: video phát liên tục, không tua hay tạm dừng được.</b></p>
   <p style="margin-bottom:0"><b>Cam kết của chúng tôi với bạn:</b></p>
   <ul class="cm"><li>Mọi câu trả lời của bạn hoàn toàn ẩn danh — chúng tôi không thu thập họ tên, email, số điện thoại hay bất kỳ thông tin nhận dạng cá nhân nào trong bảng khảo sát.</li>
   <li>Dữ liệu chỉ được sử dụng cho mục đích nghiên cứu học thuật; không chia sẻ cho bên thứ ba dưới dạng có thể nhận dạng cá nhân.</li>
@@ -248,6 +262,7 @@ function wireThanks() {
   $('#dsend').onclick = () => {
     const m = $('#dmail').value.trim(), msg = $('#dmsg');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) { msg.style.color = 'var(--warn)'; msg.textContent = 'Email chưa hợp lệ.'; return; }
+    if (st.drawUsed) { msg.style.color = 'var(--ok)'; msg.textContent = 'Email cho bài khảo sát này đã được ghi nhận trước đó.'; return; }
     $('#dsend').disabled = true; msg.style.color = ''; msg.textContent = 'Đang gửi…';
     call('saveLuckyDraw', m, st.drawTicket || '').then(() => { msg.style.color = 'var(--ok)'; msg.textContent = 'Đã ghi nhận email. Chúc bạn may mắn!'; $('#dmail').disabled = true; })
       .catch(e => { $('#dsend').disabled = false; msg.style.color = 'var(--warn)'; msg.textContent = 'Không gửi được: ' + (e && e.message || e); });
@@ -327,10 +342,10 @@ async function submit() {
     v2_watch_sec: Math.round(v2.watched || 0), v2_completed: v2.ended ? 1 : 0, part2_order: P2ORDER.map(x => x[0]).join(' '),
     v1_interrupts: v1.interrupts || 0, v2_interrupts: v2.interrupts || 0,
     device: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'mobile' : 'desktop' };
-  ['p1', 'p2', 'v1', 'v2', 'p5', 'p6', 'p7', 'review'].forEach(k => d['t_' + k] = Math.round(SEC_T[k] || 0));
+  ['p1', 'p2', 'v1', 'v2', 'p5', 'p6', 'p7', 'p8', 'review'].forEach(k => d['t_' + k] = Math.round(SEC_T[k] || 0));
   CANON.forEach(c => { d[c] = st.ans[c] === undefined ? '' : st.ans[c]; if (QS[c].other) d[c + '_other'] = st.ans[c] === QS[c].other ? (st.ans[c + '_other'] || '') : ''; });
   next.disabled = true; next.setAttribute('aria-busy', 'true'); msg.style.color = 'var(--mut)'; msg.textContent = 'Đang gửi…';
-  try { const r = await call('submitResponse', d); st.drawTicket = r && r.drawTicket; next.removeAttribute('aria-busy'); msg.style.color = ''; st.done = true; try { localStorage.setItem('aip_done', String(st.cfg.round || 1)); localStorage.removeItem('aip_sid'); } catch (e) {} go(SECTIONS.length - 1); }
+  try { const r = await call('submitResponse', d); st.drawTicket = r && r.drawTicket; st.drawUsed = !!(r && r.drawUsed); next.removeAttribute('aria-busy'); msg.style.color = ''; st.done = true; try { localStorage.setItem('aip_done', String(st.cfg.round || 1)); localStorage.removeItem('aip_sid'); } catch (e) {} go(SECTIONS.length - 1); }
   catch (e) { next.disabled = false; next.removeAttribute('aria-busy'); msg.style.color = ''; msg.textContent = 'Gửi chưa được, vui lòng bấm lại. (' + (e && e.message || e) + ')'; }
 }
 
@@ -353,6 +368,8 @@ function mountVideo(s) {
   const box = document.createElement('div');
   box.className = 'vbox ' + ((st.route.aspect || st.cfg.aspect) === '9:16' ? 'r916' : 'r169');
   $('#vh').appendChild(box);
+  const cap = document.createElement('div'); cap.className = 'vlabel'; cap.textContent = LABEL[st.route.types[k - 1][1]] || '';
+  $('#vh').appendChild(cap);
   const gate = $('#gate');
   const unlock = why => {
     if (!rec.ok) { rec.ok = true; $('#vq').classList.remove('locked'); $('#next').disabled = false; }
@@ -443,6 +460,7 @@ function openOv() {
     const lockd = i < st.floor;
     return `<button type="button" class="ovi${cur ? ' cur' : ''}${done && !cur ? ' done' : ''}${reach ? ' go' : ''}" ${reach ? `data-ov="${i}"` : 'disabled'}><span class="st">${done && !cur ? '✓' : i}</span><span class="tx">${s.title}<small>${total ? qRange(s) + ' · đã trả lời ' + a + '/' + total : s.id === 'review' ? 'Kiểm tra toàn bộ câu trả lời rồi gửi' : 'Giới thiệu nghiên cứu'}${lockd && total ? ' · đã khóa' : ''}${cur ? ' · đang ở đây' : ''}</small></span></button>`;
   }).join('');
+  const oc = $('#ovcount'); if (oc) oc.textContent = TOTAL + ' câu';
   $('#ov').classList.add('on');
   $('#ovx').focus();
 }
@@ -477,6 +495,7 @@ document.addEventListener('keydown', e => {
   let doneRound = null; try { doneRound = localStorage.getItem('aip_done'); } catch (e) {}
   const go = c => {
     st.cfg = c;
+    if (c.pilot) buildSections(true);
     if (!st.test && !DEMO && c.round != null) {
       let sidRound = null; try { sidRound = localStorage.getItem('aip_sid_round'); } catch (e) {}
       if (hadSid && sidRound !== String(c.round)) st.id = rid();

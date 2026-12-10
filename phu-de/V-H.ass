@@ -1,0 +1,27 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Inter,54,&H00FFFFFF,&H00FFFFFF,&H4D000000,&H4D000000,-1,0,0,0,100,100,0,0,3,16,0,2,40,40,240,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.19,0:00:04.53,Sub,,0,0,0,,Chào bạn, hôm nay mình sẽ tóm tắt\Nthông số của mẫu ba lô này
+Dialogue: 0,0:00:04.54,0:00:07.83,Sub,,0,0,0,,dựa trên nhật ký ghi chép\Ntrong bảy ngày của người kiểm thử.
+Dialogue: 0,0:00:07.85,0:00:10.47,Sub,,0,0,0,,Thứ nhất về sức chứa,\Nba lô có tổng cộng 5 ngăn:
+Dialogue: 0,0:00:10.49,0:00:13.87,Sub,,0,0,0,,một ngăn chính có đệm\Nvừa laptop 15,6 inch,
+Dialogue: 0,0:00:13.89,0:00:16.16,Sub,,0,0,0,,2 ngăn trước và 2 ngăn hông,
+Dialogue: 0,0:00:16.18,0:00:17.80,Sub,,0,0,0,,khá đủ cho đồ dùng hằng ngày.
+Dialogue: 0,0:00:18.14,0:00:21.18,Sub,,0,0,0,,Thứ hai về trọng lượng,\Ncân lúc để trống,
+Dialogue: 0,0:00:21.20,0:00:22.79,Sub,,0,0,0,,ba lô nặng 0,8 kg,
+Dialogue: 0,0:00:22.80,0:00:26.12,Sub,,0,0,0,,khá nhẹ so với\Nmột chiếc ba lô laptop.
+Dialogue: 0,0:00:26.30,0:00:28.53,Sub,,0,0,0,,Thứ ba về kích thước\Nđo bằng thước dây,
+Dialogue: 0,0:00:28.55,0:00:32.65,Sub,,0,0,0,,ba lô cao 42, rộng 30\Nvà dày 14 cm,
+Dialogue: 0,0:00:32.67,0:00:34.19,Sub,,0,0,0,,khá gọn khi mang theo.
+Dialogue: 0,0:00:34.73,0:00:37.20,Sub,,0,0,0,,Đó là toàn bộ thông số\Nđược ghi lại
+Dialogue: 0,0:00:37.23,0:00:38.92,Sub,,0,0,0,,để bạn cân nhắc\Ntrước khi chọn mua.

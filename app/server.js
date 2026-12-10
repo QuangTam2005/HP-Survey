@@ -36,22 +36,27 @@ const P2 = ['Pos7', 'F1', 'Neg8', 'Pos11', 'Neg9', 'F2', 'Pos12', 'Neg10', 'Pos1
 const SPEC = (() => {
   const s = { A1: [1, 5], A2: [1, 5], E2: [1, 4], E3: [1, 6], A6: [1, 5], A7: [1, 5] };
   P2.forEach(c => s[c] = [1, 5]);
-  ['B1', 'B2', 'B3', 'B8', 'B9', 'B10', 'B4', 'B5', 'B6', 'B6a', 'B7'].forEach(c => s[c] = [1, 7]);
-  Object.assign(s, { VC1: [1, 5], B11: [1, 4], TECH1V: [1, 3], TECH1A: [1, 3] });
-  ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C6a', 'C7'].forEach(c => s[c] = [1, 7]);
-  Object.assign(s, { VC2: [1, 5], C8: [1, 4], TECH2V: [1, 3], TECH2A: [1, 3] });
+  ['B1', 'B2', 'B3', 'B8', 'B9', 'B10', 'B4', 'B5', 'B6', 'B7'].forEach(c => s[c] = [1, 7]);
+  Object.assign(s, { B11: [1, 4], TECH1V: [1, 3], TECH1A: [1, 3] });
+  ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7'].forEach(c => s[c] = [1, 7]);
+  Object.assign(s, { C8: [1, 4], TECH2V: [1, 3], TECH2A: [1, 3] });
   ['TR1', 'TR2', 'TR3', 'EX1', 'EX2', 'EX3', 'D3', 'D4', 'D5', 'ER1', 'HI1'].forEach(c => s[c] = [1, 7]);
   Object.assign(s, { D6: [1, 8], E1: [1, 4] });
   return s;
 })();
+// Chỉ ở đợt pilot: độ đủ của minh chứng (ESUF) cho video thứ nhất và thứ hai
+const SPEC_PILOT = { B4b: [1, 7], C4b: [1, 7] };
+// Thứ tự cột theo bảng hỏi chốt 09/12 (56 câu). Bốn cột cuối (B6a, C6a, VC1, VC2) chỉ còn để giữ dữ liệu pilot 1, bài mới để trống.
 const ANSWER_COLS = ['A1', 'A2', 'E2', 'E3', ...P2, 'A6', 'A7',
-  'B1', 'B2', 'B3', 'B8', 'B9', 'B10', 'B4', 'B5', 'B6', 'B6a', 'B7', 'VC1', 'B11', 'TECH1V', 'TECH1A',
-  'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C6a', 'C7', 'VC2', 'C8', 'TECH2V', 'TECH2A',
-  'DG1', 'TR1', 'TR2', 'TR3', 'EX1', 'EX2', 'EX3', 'D3', 'D4', 'D5', 'D6', 'D6_other', 'ER1', 'HI1', 'E1'];
+  'B1', 'B2', 'B3', 'B8', 'B9', 'B10', 'TECH1V', 'TECH1A',
+  'C1', 'C2', 'C3', 'TECH2V', 'TECH2A',
+  'DG1', 'D6', 'D6_other', 'D3', 'D4', 'D5', 'TR1', 'TR2', 'TR3', 'EX1', 'EX2', 'EX3', 'ER1', 'HI1',
+  'B4', 'B4b', 'B5', 'B6', 'B7', 'B11', 'C4', 'C4b', 'C5', 'C6', 'C7', 'C8', 'E1',
+  'B6a', 'C6a', 'VC1', 'VC2'];
 const META_COLS = ['timestamp', 'response_id', 'mode', 'round', 'is_test', 'route', 'assigned_at', 'presenter', 'video1_claim', 'video2_claim',
-  'duration_sec', 't_p1', 't_p2', 't_v1', 't_v2', 't_p5', 't_p6', 't_p7', 't_review',
+  'duration_sec', 't_p1', 't_p2', 't_v1', 't_v2', 't_p5', 't_p6', 't_p7', 't_p8', 't_review',
   'v1_watch_sec', 'v1_completed', 'v1_interrupts', 'v2_watch_sec', 'v2_completed', 'v2_interrupts', 'part2_order', 'device', 'answers_hash'];
-const TIME_COLS = ['t_p1', 't_p2', 't_v1', 't_v2', 't_p5', 't_p6', 't_p7', 't_review'];
+const TIME_COLS = ['t_p1', 't_p2', 't_v1', 't_v2', 't_p5', 't_p6', 't_p7', 't_p8', 't_review'];
 const RESP_COLS = [...META_COLS, ...ANSWER_COLS];
 const q = c => '"' + c + '"';
 const TEXT_COLS = ['timestamp', 'mode', 'assigned_at', 'answers_hash', 'presenter', 'video1_claim', 'video2_claim', 'part2_order', 'device', 'DG1', 'D6_other'];
@@ -63,6 +68,8 @@ CREATE TABLE IF NOT EXISTS screenouts (response_id TEXT PRIMARY KEY, timestamp T
 CREATE TABLE IF NOT EXISTS responses (${RESP_COLS.map(c => q(c) + (c === 'response_id' ? ' TEXT PRIMARY KEY' : TEXT_COLS.includes(c) ? ' TEXT' : ' INTEGER')).join(', ')});
 -- Email bốc thăm: không thời gian, không mã phản hồi; WITHOUT ROWID nên không lưu thứ tự chèn
 CREATE TABLE IF NOT EXISTS draw (email TEXT PRIMARY KEY) WITHOUT ROWID;
+-- Vé bốc thăm: chỉ lưu bản băm của vé, không lưu email; vé dùng xong bị xóa (tok = NULL)
+CREATE TABLE IF NOT EXISTS draw_tickets (response_id TEXT PRIMARY KEY, tok TEXT, exp INTEGER, used INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID;
 `);
 // Nâng cấp bảng cũ nếu thiếu cột mới
 for (const t of ['assignments', 'screenouts']) { const h = db.prepare(`PRAGMA table_info(${t})`).all().map(r => r.name);
@@ -99,6 +106,7 @@ if (!getS('phase')) { const p = { mode: 'test', round: 1, startedAt: new Date().
 const phase = () => getS('phase');
 // Gắn đợt cho dữ liệu cũ (nếu nâng cấp từ bản trước)
 for (const t of ['assignments', 'screenouts', 'responses']) db.prepare(`UPDATE ${t} SET mode = COALESCE(mode, 'test'), round = COALESCE(round, 1)`).run();
+const SEED_VERSION = '2026-12-10-phu-de'; // đổi chuỗi này khi thay bộ video trong seed-videos/
 /* ---- Nạp sẵn video từ thư mục seed (VH.mp4, UH.mp4, VA.mp4, UA.mp4) nếu chưa từng nạp ---- */
 try {
   const c = config(), seeded = getS('seed_loaded') || {};
@@ -114,9 +122,26 @@ try {
       console.log('Đã nạp video ' + k);
     }
   }
-  if (changed) { if (!getS('aspect_set')) { c.aspect = '9:16'; setS('aspect_set', true); } setS('config', c); }
+  if (changed) { if (!getS('aspect_set')) { c.aspect = '9:16'; setS('aspect_set', true); } setS('config', c); if (!getS('seed_version')) setS('seed_version', SEED_VERSION); }
   if (seedChanged) setS('seed_loaded', seeded);
 } catch (e) { console.error('Không nạp được video seed:', e.message); }
+/* ---- Bộ video seed mới (có phụ đề, 10/12/2026): thay 1 lần cho các máy chủ đã nạp bộ cũ ----
+   Chỉ chạy khi phiên bản ghi trong cơ sở dữ liệu khác SEED_VERSION và đủ cả 4 file seed.
+   Sau khi thay, video tải lên từ trang quản trị sẽ không bị ghi đè ở các lần khởi động sau. */
+try {
+  const ks = ['VH', 'UH', 'VA', 'UA'], c = config();
+  if (getS('seed_version') !== SEED_VERSION && ks.every(k => fs.existsSync(path.join(SEED_DIR, k + '.mp4')))) {
+    for (const k of ks) {
+      const src = path.join(SEED_DIR, k + '.mp4'), name = crypto.randomBytes(16).toString('hex') + '.mp4';
+      fs.copyFileSync(src, path.join(VIDEO_DIR, name));
+      const old = c.files[k] && c.files[k].name;
+      c.files[k] = { name, size: fs.statSync(src).size };
+      if (old && /^[0-9a-f]{32}\.mp4$/.test(old)) { try { fs.unlinkSync(path.join(VIDEO_DIR, old)); } catch (e) { /* file cũ đã mất thì bỏ qua */ } }
+    }
+    setS('config', c); setS('seed_version', SEED_VERSION);
+    console.log('Đã thay 4 video bằng bộ seed ' + SEED_VERSION);
+  }
+} catch (e) { console.error('Không thay được bộ video seed mới:', e.message); }
 
 /* ================= In-memory helpers (không ghi ra đĩa) ================= */
 const IP_KEY = crypto.randomBytes(32); // đổi mỗi lần khởi động → không thể đảo ngược hay ghép qua các lần chạy
@@ -133,9 +158,8 @@ function rate(req, name, perIpPerMin, globalPerMin) {
     const e = new Error('Hệ thống đang bận, vui lòng thử lại sau ít phút.'); e.status = 429; throw e;
   }
 }
-const tickets = new Map(); // vé bốc thăm một lần, không gắn với mã phản hồi
 const sessions = new Map(); // phiên admin
-setInterval(() => { const t = Date.now(); for (const [k, v] of tickets) if (t > v.exp) tickets.delete(k); for (const [k, s] of sessions) if (t > s.exp || t - s.seen > 30 * 60000) sessions.delete(k); }, 60000).unref();
+setInterval(() => { const t = Date.now(); for (const [k, s] of sessions) if (t > s.exp || t - s.seen > 30 * 60000) sessions.delete(k); }, 60000).unref();
 
 /* ================= Validation ================= */
 const validId = id => typeof id === 'string' && /^[a-z0-9]{16}$/.test(id);
@@ -192,7 +216,7 @@ api.use((req, res, next) => {
 });
 
 /* ---------- Participant API ---------- */
-api.get('/config', (req, res) => { const c = config(), p = phase(); res.json({ open: c.open !== false, minSec: c.minSec, aspect: c.aspect, round: p.round, allowPrevious: !!p.allowPrevious }); });
+api.get('/config', (req, res) => { const c = config(), p = phase(); res.json({ open: c.open !== false, minSec: c.minSec, aspect: c.aspect, round: p.round, allowPrevious: !!p.allowPrevious, pilot: p.mode === 'pilot' }); });
 const videoUrl = (c, k) => c.files[k] ? '/media/' + c.files[k].name : (c.videos[k] || '');
 
 const assignTx = db.transaction((id, isTest) => {
@@ -225,13 +249,23 @@ api.post('/screenout', (req, res) => {
 });
 
 const insertResp = db.prepare(`INSERT INTO responses(${RESP_COLS.map(q).join(',')}) VALUES(${RESP_COLS.map(() => '?').join(',')})`);
+// Vé bốc thăm lưu trong cơ sở dữ liệu (không mất khi khởi động lại máy chủ), chỉ lưu bản băm.
+// Mỗi bài nộp có tối đa 1 vé còn hiệu lực; gửi lại thì cấp vé mới thay vé cũ; vé đã dùng thì báo drawUsed.
+function issueTicket(rid) {
+  const cur = db.prepare('SELECT used FROM draw_tickets WHERE response_id=?').get(rid);
+  if (cur && cur.used) return { drawUsed: true };
+  const ticket = crypto.randomBytes(16).toString('hex');
+  db.prepare('INSERT INTO draw_tickets(response_id, tok, exp, used) VALUES(?,?,?,0) ON CONFLICT(response_id) DO UPDATE SET tok=excluded.tok, exp=excluded.exp')
+    .run(rid, crypto.createHash('sha256').update(ticket).digest('hex'), Date.now() + 24 * 3600000);
+  return { drawTicket: ticket };
+}
 api.post('/submit', (req, res) => {
   const d = req.body || {};
   if (!validId(d.response_id)) throw bad('Yêu cầu không hợp lệ.');
   rate(req, 'sub', 40, 600);
   const a = db.prepare('SELECT route, is_test, timestamp, mode, round FROM assignments WHERE response_id=?').get(d.response_id);
   if (!a) throw bad('Phiên khảo sát không hợp lệ.');
-  if (db.prepare('SELECT 1 FROM responses WHERE response_id=?').get(d.response_id)) return res.json({ ok: true, duplicate: true });
+  if (db.prepare('SELECT 1 FROM responses WHERE response_id=?').get(d.response_id)) return res.json(Object.assign({ ok: true, duplicate: true }, issueTicket(d.response_id)));
   const pair = ROUTES[a.route];
   const row = { timestamp: now(), response_id: d.response_id, mode: a.mode, round: a.round, is_test: a.is_test, route: a.route, assigned_at: a.timestamp,
     presenter: pair[0][1], video1_claim: pair[0][0], video2_claim: pair[1][0],
@@ -244,24 +278,30 @@ api.post('/submit', (req, res) => {
   row.part2_order = new Set(order).size === P2A.length ? order.join(' ') : null;
   const missing = [];
   for (const c of Object.keys(SPEC)) { const v = int(d[c], SPEC[c][0], SPEC[c][1]); if (v === null) missing.push(c); else row[c] = v; }
+  if (a.mode === 'pilot') for (const c of Object.keys(SPEC_PILOT)) { const v = int(d[c], SPEC_PILOT[c][0], SPEC_PILOT[c][1]); if (v === null) missing.push(c); else row[c] = v; }
   if (missing.length) throw bad('Thiếu hoặc sai câu trả lời: ' + missing.join(', '));
   // Dấu vân câu trả lời: băm toàn bộ câu đóng, dùng để phát hiện bài nộp trùng y hệt (không chứa thông tin nhận dạng)
   row.answers_hash = crypto.createHash('sha256').update(Object.keys(SPEC).map(c => row[c]).join(',')).digest('hex').slice(0, 16);
   row.DG1 = cleanText(d.DG1, 1500); row.D6_other = row.D6 === 8 ? cleanText(d.D6_other, 200) : '';
   insertResp.run(...RESP_COLS.map(c => row[c] === undefined ? null : row[c]));
-  const ticket = crypto.randomBytes(16).toString('hex');
-  tickets.set(ticket, { exp: Date.now() + 3600000, isTest: !!a.is_test });
-  res.json({ ok: true, drawTicket: ticket });
+  res.json(Object.assign({ ok: true }, issueTicket(d.response_id)));
 });
 
 api.post('/draw', (req, res) => {
   const email = String((req.body || {}).email || '').trim().toLowerCase(), ticket = (req.body || {}).ticket;
   if (!/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(email) || email.length > 120) throw bad('Email không hợp lệ.');
   rate(req, 'draw', 20, 300);
-  const info = typeof ticket === 'string' && tickets.get(ticket);
-  if (!info || Date.now() > info.exp) { if (info) tickets.delete(ticket); throw bad('Phiên bốc thăm đã hết hạn hoặc đã dùng.'); }
-  tickets.delete(ticket);
-  if (!info.isTest) db.prepare('INSERT OR IGNORE INTO draw(email) VALUES(?)').run(email);
+  if (typeof ticket !== 'string' || !/^[0-9a-f]{32}$/.test(ticket)) throw bad('Phiên bốc thăm không hợp lệ. Vui lòng tải lại trang.');
+  const tok = crypto.createHash('sha256').update(ticket).digest('hex');
+  const r = db.prepare('SELECT response_id, exp FROM draw_tickets WHERE tok=?').get(tok);
+  if (!r) throw bad('Email cho bài khảo sát này đã được ghi nhận trước đó.');
+  if (Date.now() > r.exp) throw bad('Phiên bốc thăm đã quá 24 giờ.');
+  const t = db.prepare('SELECT is_test FROM assignments WHERE response_id=?').get(r.response_id);
+  // Xóa vé trước rồi mới lưu email: email và mã phản hồi không bao giờ nằm cùng một dòng
+  db.transaction(() => {
+    db.prepare('UPDATE draw_tickets SET tok=NULL, exp=NULL, used=1 WHERE response_id=?').run(r.response_id);
+    if (!(t && t.is_test)) db.prepare('INSERT OR IGNORE INTO draw(email) VALUES(?)').run(email);
+  })();
   res.json({ ok: true });
 });
 

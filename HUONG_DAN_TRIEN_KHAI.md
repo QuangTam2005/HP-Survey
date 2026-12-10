@@ -89,7 +89,8 @@ Mở `https://khaosatnghiencuu.ap.vn/`. Lần đầu có thể chờ khoảng 30
    - Lần chạy đầu, máy chủ tự lấy 4 file trong thư mục `seed-videos/` (`VH.mp4`, `UH.mp4`, `VA.mp4`, `UA.mp4`), đổi tên thành mã ngẫu nhiên và đặt khung hình 9:16.
    - Vào mục **Video & cài đặt** bấm **Xem** để kiểm tra từng video đúng điều kiện.
    - Muốn thay video thì tải file mới lên đúng ô.
-   - 4 file trong `seed-videos/` là bản nén cho web, dùng cùng một thông số cho cả 4 (H.264, chất lượng CRF 23, tối đa 3 Mb/s, âm thanh giữ nguyên). Âm lượng cả 4 đã đo ở mức −15,8 đến −16,0 LUFS.
+   - 4 file trong `seed-videos/` là bản **có phụ đề tiếng Việt** (10/12/2026), nén cho web cùng một thông số (H.264 CRF 21, tối đa 3 Mb/s, AAC 128 kb/s). Âm lượng cả 4 đo ở −15,9 đến −16,0 LUFS. Phụ đề giống hệt nhau giữa bản người thật và bản AI, chỉ khác thời điểm hiện chữ theo nhịp đọc.
+   - **Máy chủ đang chạy bộ video cũ:** sau khi chép đè thư mục `seed-videos/` và `app/` rồi chạy `docker compose up -d --build`, lần khởi động đầu tiên tự thay cả 4 video bằng bộ mới (một lần duy nhất, theo phiên bản `SEED_VERSION` trong `app/server.js`) và xóa file video cũ. Video tải lên từ trang quản trị sau đó không bị ghi đè. Chỉ cập nhật **giữa hai đợt**, không cập nhật khi đang thu dữ liệu.
 4. Mở `https://khaosatnghiencuu.ap.vn/?test=1` và làm thử ít nhất 4 lần, trên cả điện thoại lẫn máy tính, để đi qua đủ 4 route.
    - Kiểm tra tab **Tổng quan** trong admin: các phản hồi thử được đánh dấu `is_test = 1`.
    - Muốn xem cả các phản hồi thử, tick ô "Tính cả phản hồi từ link thử".
@@ -112,7 +113,7 @@ Mọi lượt chia route, bài bị loại và bài nộp đều được gắn 
 | Đợt | Chế độ | Việc làm |
 |---|---|---|
 | 1 | Chạy thử | Có sẵn khi cài. Nhóm tự test thoải mái |
-| 2 | Pilot | Bật cho phép làm lại. Gửi link cho khoảng 15 người mỗi nhóm |
+| 2 | Pilot | Đợt pilot 2: web tự thêm 2 câu ESUF (46b, 51b). Tuyển đến khi có 35 người đạt A7 có đủ EVI hai video (tối đa 60), xem chỉ báo "EVI V − U" ở tab Tổng quan một lần |
 | (tùy) | Chạy thử | Nếu cần test thêm sau pilot. Bật cho phép làm lại |
 | cuối | Chính thức | **Tắt** cho phép làm lại |
 
@@ -187,7 +188,8 @@ Dữ liệu (cơ sở dữ liệu và video) nằm trong volume Docker `survey_d
 - Cột `assigned_at` lưu thời điểm chia route, dùng để kiểm tra mức cân bằng giữa 4 nhóm, cả theo số người được chia lẫn số người hoàn thành.
 
 **Chống dữ liệu giả.**
-- Máy chủ chỉ nhận đúng 60 mã câu hỏi, và giá trị phải nằm trong thang đo.
+- Máy chủ chỉ nhận đúng 56 mã câu hỏi (58 ở đợt pilot), và giá trị phải nằm trong thang đo.
+- Vé bốc thăm lưu trong cơ sở dữ liệu dưới dạng băm, dùng một lần; email lưu ở bảng riêng, không kèm mã phản hồi hay thời gian.
 - Mỗi bài nộp có một dấu vân câu trả lời (`answers_hash`, mã băm của toàn bộ câu đóng). Trang admin đếm số bài nộp trùng y hệt một bài trước đó.
 - Mã phản hồi phải đã được chia route, và mỗi mã chỉ nộp một lần.
 - Điều kiện thí nghiệm do máy chủ tự gán.
