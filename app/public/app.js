@@ -224,7 +224,7 @@ function introHtml() {
   const rows = SECTIONS.filter(s => s.qs && s.qs.length).map(s => `<tr><td>${s.title}${s.video ? ' <span style="color:#4b5563">· 1 video</span>' : ''}</td><td>${qRange(s)}</td></tr>`).join('');
   return `<div class="card"><h1>KHẢO SÁT NGHIÊN CỨU KHOA HỌC</h1><p class="lead">Cách người xem đánh giá thông tin trong video đánh giá sản phẩm</p></div>
   <div class="card"><p>Xin chào bạn,</p>
-  <p>Chúng tôi là nhóm sinh viên Trường Đại học FPT TP.HCM đang thực hiện đề tài nghiên cứu khoa học sinh viên dưới sự hướng dẫn của thầy Võ Ngọc Hiền. Nghiên cứu tìm hiểu cách người xem đánh giá thông tin sản phẩm trong các video đánh giá sản phẩm ngắn.</p>
+  <p>Chúng tôi là nhóm sinh viên đang thực hiện đề tài nghiên cứu khoa học. Nghiên cứu tìm hiểu cách người xem đánh giá thông tin sản phẩm trong các video đánh giá sản phẩm ngắn.</p>
   <p><b>Bảng khảo sát gồm ${TOTAL} câu hỏi và 2 video ngắn (khoảng 40 giây mỗi video), dự kiến mất khoảng 12–14 phút. Vui lòng bật âm thanh và dành trọn khoảng 40 giây cho mỗi video: video phát liên tục, không tua hay tạm dừng được.</b></p>
   <p style="margin-bottom:0"><b>Cam kết của chúng tôi với bạn:</b></p>
   <ul class="cm"><li>Mọi câu trả lời của bạn hoàn toàn ẩn danh — chúng tôi không thu thập họ tên, email, số điện thoại hay bất kỳ thông tin nhận dạng cá nhân nào trong bảng khảo sát.</li>
